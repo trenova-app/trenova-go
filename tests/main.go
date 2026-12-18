@@ -40,8 +40,11 @@ func main() {
 	_, err = api.Shipments.Create(
 		ctx,
 		trenova.ShipmentDraft{
-			CustomerID: trenova.Ptr((*string)(nil)),
-			Reference:  trenova.Ptr("demo"),
+			CustomerID:       "cus_01M9YAQMZN2E8ZSNFBGC0V295N",
+			ServiceTypeID:    "svt_01M9YAQMZN2E8ZSNFBGC0V295P",
+			BillToCustomerID: trenova.Ptr((*string)(nil)),
+			Reference:        trenova.Ptr("demo"),
+			Moves:            []trenova.ShipmentMoveInput{},
 		},
 	)
 	check(err, 422)
