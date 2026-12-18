@@ -58,7 +58,13 @@ def verify(calls):
     assert key and calls[5][1].get("Idempotency-Key") == key
     for path, _, body in calls[4:]:
         assert path == "/api/v1/tms/shipments"
-        assert body == {"customerId": None, "reference": "demo"}, body
+        assert body == {
+            "customerId": "cus_01M9YAQMZN2E8ZSNFBGC0V295N",
+            "serviceTypeId": "svt_01M9YAQMZN2E8ZSNFBGC0V295P",
+            "billToCustomerId": None,
+            "reference": "demo",
+            "moves": [],
+        }, body
 
 
 if __name__ == "__main__":
