@@ -630,6 +630,32 @@ const (
 	UnitStatusSold          UnitStatus = "Sold"
 )
 
+type ShipmentAccessorialMethod string
+
+const (
+	ShipmentAccessorialMethodFlat       ShipmentAccessorialMethod = "Flat"
+	ShipmentAccessorialMethodPerUnit    ShipmentAccessorialMethod = "PerUnit"
+	ShipmentAccessorialMethodPercentage ShipmentAccessorialMethod = "Percentage"
+)
+
+type FormulaVersionLabel string
+
+const (
+	FormulaVersionLabelStable     FormulaVersionLabel = "Stable"
+	FormulaVersionLabelProduction FormulaVersionLabel = "Production"
+	FormulaVersionLabelDraft      FormulaVersionLabel = "Draft"
+	FormulaVersionLabelTesting    FormulaVersionLabel = "Testing"
+	FormulaVersionLabelDeprecated FormulaVersionLabel = "Deprecated"
+)
+
+type ShipmentBolMode string
+
+const (
+	ShipmentBolModeOff   ShipmentBolMode = "Off"
+	ShipmentBolModeWarn  ShipmentBolMode = "Warn"
+	ShipmentBolModeBlock ShipmentBolMode = "Block"
+)
+
 type ShipmentLifecycleStatus string
 
 const (
@@ -832,6 +858,16 @@ type ShipmentStopHandling string
 const (
 	ShipmentStopHandlingLive ShipmentStopHandling = "Live"
 	ShipmentStopHandlingDrop ShipmentStopHandling = "Drop"
+)
+
+type ShipmentAccessorialUnit string
+
+const (
+	ShipmentAccessorialUnitMile      ShipmentAccessorialUnit = "Mile"
+	ShipmentAccessorialUnitKilometer ShipmentAccessorialUnit = "Kilometer"
+	ShipmentAccessorialUnitHour      ShipmentAccessorialUnit = "Hour"
+	ShipmentAccessorialUnitDay       ShipmentAccessorialUnit = "Day"
+	ShipmentAccessorialUnitStop      ShipmentAccessorialUnit = "Stop"
 )
 
 type ShipmentRatingStatus string
@@ -3304,18 +3340,23 @@ func (q ListFleetCodesQuery) values() url.Values {
 	return v
 }
 
+type Money struct {
+	Amount   string       `json:"amount"`
+	Currency CurrencyCode `json:"currency"`
+}
+
 type FleetCode struct {
-	ID               string       `json:"id"`
-	Code             string       `json:"code"`
-	Description      string       `json:"description"`
-	ManagerID        string       `json:"managerId"`
-	RevenueGoalCents *int64       `json:"revenueGoalCents"`
-	DeadheadGoalBps  *int64       `json:"deadheadGoalBps"`
-	Color            string       `json:"color"`
-	Status           RecordStatus `json:"status"`
-	Version          int64        `json:"version"`
-	CreatedAt        int64        `json:"createdAt"`
-	UpdatedAt        int64        `json:"updatedAt"`
+	ID              string       `json:"id"`
+	Code            string       `json:"code"`
+	Description     string       `json:"description"`
+	ManagerID       string       `json:"managerId"`
+	RevenueGoal     *Money       `json:"revenueGoal"`
+	DeadheadGoalBps *int64       `json:"deadheadGoalBps"`
+	Color           string       `json:"color"`
+	Status          RecordStatus `json:"status"`
+	Version         int64        `json:"version"`
+	CreatedAt       int64        `json:"createdAt"`
+	UpdatedAt       int64        `json:"updatedAt"`
 }
 
 type CursorFleetCodePage struct {
@@ -3333,13 +3374,13 @@ type CursorFleetCodePage struct {
 }
 
 type FleetCodeDraft struct {
-	Code             string       `json:"code"`
-	Description      string       `json:"description"`
-	ManagerID        string       `json:"managerId"`
-	RevenueGoalCents *int64       `json:"revenueGoalCents"`
-	DeadheadGoalBps  *int64       `json:"deadheadGoalBps"`
-	Color            string       `json:"color"`
-	Status           RecordStatus `json:"status"`
+	Code            string       `json:"code"`
+	Description     string       `json:"description"`
+	ManagerID       string       `json:"managerId"`
+	RevenueGoal     *Money       `json:"revenueGoal"`
+	DeadheadGoalBps *int64       `json:"deadheadGoalBps"`
+	Color           string       `json:"color"`
+	Status          RecordStatus `json:"status"`
 }
 
 type ListFleetCodeFacetsQuery struct {
@@ -3389,14 +3430,14 @@ func (q ListFleetCodeOptionsQuery) values() url.Values {
 }
 
 type FleetCodeReplacement struct {
-	Code             string       `json:"code"`
-	Description      string       `json:"description"`
-	ManagerID        string       `json:"managerId"`
-	RevenueGoalCents *int64       `json:"revenueGoalCents"`
-	DeadheadGoalBps  *int64       `json:"deadheadGoalBps"`
-	Color            string       `json:"color"`
-	Status           RecordStatus `json:"status"`
-	Version          int64        `json:"version"`
+	Code            string       `json:"code"`
+	Description     string       `json:"description"`
+	ManagerID       string       `json:"managerId"`
+	RevenueGoal     *Money       `json:"revenueGoal"`
+	DeadheadGoalBps *int64       `json:"deadheadGoalBps"`
+	Color           string       `json:"color"`
+	Status          RecordStatus `json:"status"`
+	Version         int64        `json:"version"`
 }
 
 type CodeRecordPatch struct {
@@ -4158,6 +4199,185 @@ type TrailerChange struct {
 
 type TrailerChanges struct {
 	Changes []TrailerChange `json:"changes"`
+}
+
+type ListAccessorialChargesQuery struct {
+	Query            *string `json:"query,omitempty"`
+	Limit            *int64  `json:"limit,omitempty"`
+	Count            *bool   `json:"count,omitempty"`
+	After            *string `json:"after,omitempty"`
+	Sort             *string `json:"sort,omitempty"`
+	FieldFilters     *string `json:"fieldFilters,omitempty"`
+	FilterGroups     *string `json:"filterGroups,omitempty"`
+	AggregateFilters *string `json:"aggregateFilters,omitempty"`
+}
+
+func (q ListAccessorialChargesQuery) values() url.Values {
+	v := make(url.Values)
+	if q.Query != nil {
+		v.Set("query", fmt.Sprint(*q.Query))
+	}
+	if q.Limit != nil {
+		v.Set("limit", fmt.Sprint(*q.Limit))
+	}
+	if q.Count != nil {
+		v.Set("count", fmt.Sprint(*q.Count))
+	}
+	if q.After != nil {
+		v.Set("after", fmt.Sprint(*q.After))
+	}
+	if q.Sort != nil {
+		v.Set("sort", fmt.Sprint(*q.Sort))
+	}
+	if q.FieldFilters != nil {
+		v.Set("fieldFilters", fmt.Sprint(*q.FieldFilters))
+	}
+	if q.FilterGroups != nil {
+		v.Set("filterGroups", fmt.Sprint(*q.FilterGroups))
+	}
+	if q.AggregateFilters != nil {
+		v.Set("aggregateFilters", fmt.Sprint(*q.AggregateFilters))
+	}
+	return v
+}
+
+type AccessorialCharge struct {
+	ID          string                    `json:"id"`
+	Code        string                    `json:"code"`
+	Description string                    `json:"description"`
+	Status      RecordStatus              `json:"status"`
+	Method      ShipmentAccessorialMethod `json:"method"`
+	RateUnit    string                    `json:"rateUnit"`
+	Rate        string                    `json:"rate"`
+	Currency    string                    `json:"currency"`
+	Version     int64                     `json:"version"`
+	CreatedAt   int64                     `json:"createdAt"`
+	UpdatedAt   int64                     `json:"updatedAt"`
+}
+
+type CursorAccessorialChargePage struct {
+	TotalCount      *int64              `json:"totalCount,omitempty"`
+	EndCursor       string              `json:"endCursor"`
+	Offset          int64               `json:"offset"`
+	PreviousCursor  string              `json:"previousCursor"`
+	Results         []AccessorialCharge `json:"results"`
+	Count           *int64              `json:"count,omitempty"`
+	TotalCountExact *bool               `json:"totalCountExact,omitempty"`
+	Fuzzy           *bool               `json:"fuzzy,omitempty"`
+	HasNextPage     bool                `json:"hasNextPage"`
+	Next            string              `json:"next"`
+	Previous        string              `json:"previous"`
+}
+
+type AccessorialChargeDraft struct {
+	Code        string                    `json:"code"`
+	Description string                    `json:"description"`
+	Status      RecordStatus              `json:"status"`
+	Method      ShipmentAccessorialMethod `json:"method"`
+	RateUnit    string                    `json:"rateUnit"`
+	Rate        string                    `json:"rate"`
+	Currency    string                    `json:"currency"`
+}
+
+type ListAccessorialChargeFacetsQuery struct {
+	Fields       string  `json:"fields"`
+	Query        *string `json:"query,omitempty"`
+	FieldFilters *string `json:"fieldFilters,omitempty"`
+	FilterGroups *string `json:"filterGroups,omitempty"`
+}
+
+func (q ListAccessorialChargeFacetsQuery) values() url.Values {
+	v := make(url.Values)
+	v.Set("fields", fmt.Sprint(q.Fields))
+	if q.Query != nil {
+		v.Set("query", fmt.Sprint(*q.Query))
+	}
+	if q.FieldFilters != nil {
+		v.Set("fieldFilters", fmt.Sprint(*q.FieldFilters))
+	}
+	if q.FilterGroups != nil {
+		v.Set("filterGroups", fmt.Sprint(*q.FilterGroups))
+	}
+	return v
+}
+
+type ListAccessorialChargeOptionsQuery struct {
+	Currency *CurrencyCode `json:"currency,omitempty"`
+	Query    *string       `json:"query,omitempty"`
+	Limit    *int64        `json:"limit,omitempty"`
+	After    *string       `json:"after,omitempty"`
+	Ids      *string       `json:"ids,omitempty"`
+}
+
+func (q ListAccessorialChargeOptionsQuery) values() url.Values {
+	v := make(url.Values)
+	if q.Currency != nil {
+		v.Set("currency", fmt.Sprint(*q.Currency))
+	}
+	if q.Query != nil {
+		v.Set("query", fmt.Sprint(*q.Query))
+	}
+	if q.Limit != nil {
+		v.Set("limit", fmt.Sprint(*q.Limit))
+	}
+	if q.After != nil {
+		v.Set("after", fmt.Sprint(*q.After))
+	}
+	if q.Ids != nil {
+		v.Set("ids", fmt.Sprint(*q.Ids))
+	}
+	return v
+}
+
+type AccessorialChargeOption struct {
+	ID          string                    `json:"id"`
+	Label       string                    `json:"label"`
+	Description string                    `json:"description"`
+	Method      ShipmentAccessorialMethod `json:"method"`
+	RateUnit    string                    `json:"rateUnit"`
+	Rate        string                    `json:"rate"`
+	Currency    string                    `json:"currency"`
+}
+
+type CursorAccessorialChargeOptionPage struct {
+	EndCursor      string                    `json:"endCursor"`
+	Offset         int64                     `json:"offset"`
+	PreviousCursor string                    `json:"previousCursor"`
+	Results        []AccessorialChargeOption `json:"results"`
+	Fuzzy          *bool                     `json:"fuzzy,omitempty"`
+	HasNextPage    bool                      `json:"hasNextPage"`
+	Next           string                    `json:"next"`
+	Previous       string                    `json:"previous"`
+}
+
+type AccessorialChargeReplacement struct {
+	Code        string                    `json:"code"`
+	Description string                    `json:"description"`
+	Status      RecordStatus              `json:"status"`
+	Method      ShipmentAccessorialMethod `json:"method"`
+	RateUnit    string                    `json:"rateUnit"`
+	Rate        string                    `json:"rate"`
+	Currency    string                    `json:"currency"`
+	Version     int64                     `json:"version"`
+}
+
+type AccessorialChargePatch struct {
+	Version     int64         `json:"version"`
+	Code        *string       `json:"code,omitempty"`
+	Description *string       `json:"description,omitempty"`
+	Status      *RecordStatus `json:"status,omitempty"`
+}
+
+type AccessorialChargeChange struct {
+	AccessorialChargeID string        `json:"accessorialChargeId"`
+	Version             *int64        `json:"version,omitempty"`
+	Code                *string       `json:"code,omitempty"`
+	Description         *string       `json:"description,omitempty"`
+	Status              *RecordStatus `json:"status,omitempty"`
+}
+
+type AccessorialChargeChanges struct {
+	Changes []AccessorialChargeChange `json:"changes"`
 }
 
 type ListServiceTypesQuery struct {
@@ -5111,6 +5331,31 @@ type RatingEntryVersions struct {
 	HasNextPage bool                  `json:"hasNextPage"`
 }
 
+type FormulaCoverage struct {
+	Reached int64 `json:"reached"`
+	Total   int64 `json:"total"`
+}
+
+type FormulaTraceEvent struct {
+	Kind       string   `json:"kind"`
+	Display    *string  `json:"display,omitempty"`
+	Name       *string  `json:"name,omitempty"`
+	Label      *string  `json:"label,omitempty"`
+	Code       **string `json:"code,omitempty"`
+	Text       *string  `json:"text,omitempty"`
+	Message    *string  `json:"message,omitempty"`
+	Iterations *int64   `json:"iterations,omitempty"`
+	Index      *int64   `json:"index,omitempty"`
+	Arm        *int64   `json:"arm,omitempty"`
+	Lookup     *int64   `json:"lookup,omitempty"`
+	Taken      **int64  `json:"taken,omitempty"`
+	Chosen     **string `json:"chosen,omitempty"`
+	Value      *any     `json:"value,omitempty"`
+	Limit      *any     `json:"limit,omitempty"`
+	Range      *any     `json:"range,omitempty"`
+	Subtotal   *any     `json:"subtotal,omitempty"`
+}
+
 type RatingReference struct {
 	Kind     string `json:"kind"`
 	Code     string `json:"code"`
@@ -5169,17 +5414,17 @@ type FormulaTestResult struct {
 	Message string `json:"message"`
 }
 
-type Money struct {
-	Amount   string       `json:"amount"`
-	Currency CurrencyCode `json:"currency"`
-}
-
 type FormulaPreviewLine struct {
 	Label  string `json:"label"`
 	Amount Money  `json:"amount"`
 }
 
 type FormulaPreview struct {
+	Coverage    *FormulaCoverage     `json:"coverage,omitempty"`
+	Trace       *[]FormulaTraceEvent `json:"trace,omitempty"`
+	Choices     *[]map[string]any    `json:"choices,omitempty"`
+	Lookups     *[]map[string]any    `json:"lookups,omitempty"`
+	Scaffold    *string              `json:"scaffold,omitempty"`
 	References  *[]RatingReference   `json:"references,omitempty"`
 	Valid       bool                 `json:"valid"`
 	Passed      bool                 `json:"passed"`
@@ -5326,20 +5571,33 @@ func (q ListFormulaTemplatesQuery) values() url.Values {
 	return v
 }
 
+type FormulaActivation struct {
+	Revision    int64 `json:"revision"`
+	EffectiveAt int64 `json:"effectiveAt"`
+}
+
 type FormulaTemplateSummary struct {
-	ID             string       `json:"id"`
-	Name           string       `json:"name"`
-	Description    string       `json:"description"`
-	Country        string       `json:"country"`
-	Currency       CurrencyCode `json:"currency"`
-	DistanceUnit   string       `json:"distanceUnit"`
-	WeightUnit     string       `json:"weightUnit"`
-	Status         string       `json:"status"`
-	Revision       int64        `json:"revision"`
-	ActiveRevision int64        `json:"activeRevision"`
-	Version        int64        `json:"version"`
-	CreatedAt      int64        `json:"createdAt"`
-	UpdatedAt      int64        `json:"updatedAt"`
+	ID                string               `json:"id"`
+	Name              string               `json:"name"`
+	Description       string               `json:"description"`
+	Country           string               `json:"country"`
+	Currency          CurrencyCode         `json:"currency"`
+	DistanceUnit      string               `json:"distanceUnit"`
+	WeightUnit        string               `json:"weightUnit"`
+	Status            string               `json:"status"`
+	Archived          *bool                `json:"archived,omitempty"`
+	SourceTemplateID  *string              `json:"sourceTemplateId,omitempty"`
+	SourceRevision    *int64               `json:"sourceRevision,omitempty"`
+	SourceVersion     *int64               `json:"sourceVersion,omitempty"`
+	BillingRevision   *int64               `json:"billingRevision,omitempty"`
+	ScheduledRevision *int64               `json:"scheduledRevision,omitempty"`
+	ScheduledAt       *int64               `json:"scheduledAt,omitempty"`
+	LaterActivations  *[]FormulaActivation `json:"laterActivations,omitempty"`
+	Revision          int64                `json:"revision"`
+	ActiveRevision    int64                `json:"activeRevision"`
+	Version           int64                `json:"version"`
+	CreatedAt         int64                `json:"createdAt"`
+	UpdatedAt         int64                `json:"updatedAt"`
 }
 
 type CursorFormulaTemplatePage struct {
@@ -5379,28 +5637,38 @@ func (q ListFormulaTemplateFacetsQuery) values() url.Values {
 }
 
 type FormulaTemplate struct {
-	ID             string       `json:"id"`
-	Name           string       `json:"name"`
-	Description    string       `json:"description"`
-	Country        string       `json:"country"`
-	Currency       CurrencyCode `json:"currency"`
-	DistanceUnit   string       `json:"distanceUnit"`
-	WeightUnit     string       `json:"weightUnit"`
-	Status         string       `json:"status"`
-	Revision       int64        `json:"revision"`
-	ActiveRevision int64        `json:"activeRevision"`
-	Version        int64        `json:"version"`
-	CreatedAt      int64        `json:"createdAt"`
-	UpdatedAt      int64        `json:"updatedAt"`
-	Source         string       `json:"source"`
-	TagValueIds    []string     `json:"tagValueIds"`
-	AuthorID       string       `json:"authorId"`
-	EditedBy       []string     `json:"editedBy"`
-	SubmittedByID  *string      `json:"submittedById"`
-	SubmittedAt    *int64       `json:"submittedAt"`
-	ApprovedByID   *string      `json:"approvedById"`
-	ApprovedAt     *int64       `json:"approvedAt"`
-	ReviewComment  string       `json:"reviewComment"`
+	ID                string               `json:"id"`
+	Name              string               `json:"name"`
+	Description       string               `json:"description"`
+	Country           string               `json:"country"`
+	Currency          CurrencyCode         `json:"currency"`
+	DistanceUnit      string               `json:"distanceUnit"`
+	WeightUnit        string               `json:"weightUnit"`
+	Status            string               `json:"status"`
+	Archived          *bool                `json:"archived,omitempty"`
+	SourceTemplateID  *string              `json:"sourceTemplateId,omitempty"`
+	SourceRevision    *int64               `json:"sourceRevision,omitempty"`
+	SourceVersion     *int64               `json:"sourceVersion,omitempty"`
+	BillingRevision   *int64               `json:"billingRevision,omitempty"`
+	ScheduledRevision *int64               `json:"scheduledRevision,omitempty"`
+	ScheduledAt       *int64               `json:"scheduledAt,omitempty"`
+	LaterActivations  *[]FormulaActivation `json:"laterActivations,omitempty"`
+	Revision          int64                `json:"revision"`
+	ActiveRevision    int64                `json:"activeRevision"`
+	Version           int64                `json:"version"`
+	CreatedAt         int64                `json:"createdAt"`
+	UpdatedAt         int64                `json:"updatedAt"`
+	Source            string               `json:"source"`
+	TagValueIds       []string             `json:"tagValueIds"`
+	AuthorID          string               `json:"authorId"`
+	EditedBy          []string             `json:"editedBy"`
+	SubmittedByID     *string              `json:"submittedById"`
+	SubmittedAt       *int64               `json:"submittedAt"`
+	ApprovedByID      *string              `json:"approvedById"`
+	ApprovedAt        *int64               `json:"approvedAt"`
+	ReviewComment     string               `json:"reviewComment"`
+	ReviewerID        *string              `json:"reviewerId,omitempty"`
+	SubmissionNote    *string              `json:"submissionNote,omitempty"`
 }
 
 type ListFormulaTemplateVersionsQuery struct {
@@ -5416,21 +5684,24 @@ func (q ListFormulaTemplateVersionsQuery) values() url.Values {
 }
 
 type FormulaTemplateRevision struct {
-	ID            string       `json:"id"`
-	TemplateID    string       `json:"templateId"`
-	Name          string       `json:"name"`
-	Description   string       `json:"description"`
-	Country       string       `json:"country"`
-	Currency      CurrencyCode `json:"currency"`
-	DistanceUnit  string       `json:"distanceUnit"`
-	WeightUnit    string       `json:"weightUnit"`
-	Source        string       `json:"source"`
-	Revision      int64        `json:"revision"`
-	SubmittedByID string       `json:"submittedById"`
-	SubmittedAt   int64        `json:"submittedAt"`
-	ApprovedByID  string       `json:"approvedById"`
-	ApprovedAt    int64        `json:"approvedAt"`
-	ReviewComment string       `json:"reviewComment"`
+	ID             string                 `json:"id"`
+	TemplateID     string                 `json:"templateId"`
+	Name           string                 `json:"name"`
+	Description    string                 `json:"description"`
+	Country        string                 `json:"country"`
+	Currency       CurrencyCode           `json:"currency"`
+	DistanceUnit   string                 `json:"distanceUnit"`
+	WeightUnit     string                 `json:"weightUnit"`
+	Source         string                 `json:"source"`
+	Revision       int64                  `json:"revision"`
+	SubmittedByID  string                 `json:"submittedById"`
+	SubmittedAt    int64                  `json:"submittedAt"`
+	ApprovedByID   string                 `json:"approvedById"`
+	ApprovedAt     int64                  `json:"approvedAt"`
+	ReviewComment  string                 `json:"reviewComment"`
+	ReviewerID     *string                `json:"reviewerId,omitempty"`
+	SubmissionNote *string                `json:"submissionNote,omitempty"`
+	Labels         *[]FormulaVersionLabel `json:"labels,omitempty"`
 }
 
 type FormulaTemplateVersions struct {
@@ -5471,24 +5742,121 @@ type FormulaReferences struct {
 	Items       []FormulaReferencesItemsItem `json:"items"`
 }
 
+type FormulaHoliday struct {
+	Date string `json:"date"`
+	Name string `json:"name"`
+}
+
+type FormulaAccessorial struct {
+	Code     string `json:"code"`
+	Quantity int64  `json:"quantity"`
+}
+
+type FormulaCommodity struct {
+	Name         string  `json:"name"`
+	Weight       string  `json:"weight"`
+	Pieces       int64   `json:"pieces"`
+	Length       *string `json:"length,omitempty"`
+	Width        *string `json:"width,omitempty"`
+	Height       *string `json:"height,omitempty"`
+	FreightClass *string `json:"freightClass,omitempty"`
+	Hazmat       bool    `json:"hazmat"`
+	Stackable    bool    `json:"stackable"`
+}
+
+type FormulaSupplement struct {
+	FuelPrice        *string               `json:"fuelPrice,omitempty"`
+	FuelPriceDate    *string               `json:"fuelPriceDate,omitempty"`
+	FuelIndex        *string               `json:"fuelIndex,omitempty"`
+	OriginZones      *[]string             `json:"originZones,omitempty"`
+	DestinationZones *[]string             `json:"destinationZones,omitempty"`
+	Holidays         *[]FormulaHoliday     `json:"holidays,omitempty"`
+	Mode             *string               `json:"mode,omitempty"`
+	SellTotal        *string               `json:"sellTotal,omitempty"`
+	Accessorials     *[]FormulaAccessorial `json:"accessorials,omitempty"`
+	Commodities      *[]FormulaCommodity   `json:"commodities,omitempty"`
+}
+
 type FormulaPreviewRequest struct {
-	SavedID      *string         `json:"savedId,omitempty"`
-	SavedVersion *int64          `json:"savedVersion,omitempty"`
-	Source       string          `json:"source"`
-	Country      string          `json:"country"`
-	Currency     CurrencyCode    `json:"currency"`
-	DistanceUnit string          `json:"distanceUnit"`
-	WeightUnit   string          `json:"weightUnit"`
-	Distance     *string         `json:"distance,omitempty"`
-	Weight       *string         `json:"weight,omitempty"`
-	Inputs       *[]FormulaInput `json:"inputs,omitempty"`
+	SampleDate      *string            `json:"sampleDate,omitempty"`
+	Supplement      *FormulaSupplement `json:"supplement,omitempty"`
+	ShipmentID      *string            `json:"shipmentId,omitempty"`
+	ShipmentVersion *int64             `json:"shipmentVersion,omitempty"`
+	Trace           *bool              `json:"trace,omitempty"`
+	TestName        *string            `json:"testName,omitempty"`
+	SavedID         *string            `json:"savedId,omitempty"`
+	SavedVersion    *int64             `json:"savedVersion,omitempty"`
+	Source          string             `json:"source"`
+	Country         string             `json:"country"`
+	Currency        CurrencyCode       `json:"currency"`
+	DistanceUnit    string             `json:"distanceUnit"`
+	WeightUnit      string             `json:"weightUnit"`
+	Distance        *string            `json:"distance,omitempty"`
+	Weight          *string            `json:"weight,omitempty"`
+	Inputs          *[]FormulaInput    `json:"inputs,omitempty"`
+}
+
+type FormulaBacktestRow struct {
+	ShipmentID string               `json:"shipmentId"`
+	ProNumber  string               `json:"proNumber"`
+	Revision   int64                `json:"revision"`
+	Adjusted   bool                 `json:"adjusted"`
+	Current    Money                `json:"current"`
+	Candidate  *Money               `json:"candidate"`
+	Delta      *Money               `json:"delta"`
+	Reason     string               `json:"reason"`
+	Refused    bool                 `json:"refused"`
+	Lines      []FormulaPreviewLine `json:"lines"`
+	Distance   string               `json:"distance"`
+	Weight     string               `json:"weight"`
+}
+
+type FormulaBacktest struct {
+	Results   []FormulaBacktestRow `json:"results"`
+	Checked   int64                `json:"checked"`
+	Truncated bool                 `json:"truncated"`
+	Rated     int64                `json:"rated"`
+	Increased int64                `json:"increased"`
+	Decreased int64                `json:"decreased"`
+	Current   Money                `json:"current"`
+	Candidate Money                `json:"candidate"`
+	Delta     Money                `json:"delta"`
+}
+
+type FormulaBacktestRequest struct {
+	Source       *string       `json:"source,omitempty"`
+	Revision     *int64        `json:"revision,omitempty"`
+	SavedVersion *int64        `json:"savedVersion,omitempty"`
+	Country      *string       `json:"country,omitempty"`
+	Currency     *CurrencyCode `json:"currency,omitempty"`
+	DistanceUnit *string       `json:"distanceUnit,omitempty"`
+	WeightUnit   *string       `json:"weightUnit,omitempty"`
+	Limit        int64         `json:"limit"`
 }
 
 type FormulaEvaluation struct {
-	Revision int64           `json:"revision"`
-	Distance string          `json:"distance"`
-	Weight   *string         `json:"weight,omitempty"`
-	Inputs   *[]FormulaInput `json:"inputs,omitempty"`
+	ShipmentID      *string            `json:"shipmentId,omitempty"`
+	ShipmentVersion *int64             `json:"shipmentVersion,omitempty"`
+	Supplement      *FormulaSupplement `json:"supplement,omitempty"`
+	Revision        int64              `json:"revision"`
+	Distance        string             `json:"distance"`
+	Weight          *string            `json:"weight,omitempty"`
+	Inputs          *[]FormulaInput    `json:"inputs,omitempty"`
+}
+
+type ShipmentWeight struct {
+	Value string     `json:"value"`
+	Unit  WeightUnit `json:"unit"`
+}
+
+type ShipmentControl struct {
+	ID                  *string         `json:"id,omitempty"`
+	DuplicateBolCheck   ShipmentBolMode `json:"duplicateBolCheck"`
+	MaxFreightWeight    *ShipmentWeight `json:"maxFreightWeight"`
+	AutoCancelEnabled   bool            `json:"autoCancelEnabled"`
+	AutoCancelAfterDays int64           `json:"autoCancelAfterDays"`
+	Version             int64           `json:"version"`
+	UpdatedAt           *int64          `json:"updatedAt,omitempty"`
 }
 
 type ListShipmentsQuery struct {
@@ -5614,11 +5982,6 @@ type ShipmentJurisdictionDistance struct {
 	DistanceProfileID *string                `json:"distanceProfileId,omitempty"`
 }
 
-type ShipmentWeight struct {
-	Value string     `json:"value"`
-	Unit  WeightUnit `json:"unit"`
-}
-
 type ShipmentTemperature struct {
 	Value string          `json:"value"`
 	Unit  TemperatureUnit `json:"unit"`
@@ -5654,6 +6017,7 @@ type ShipmentStop struct {
 
 type ShipmentMove struct {
 	ID                     string                         `json:"id"`
+	Number                 string                         `json:"number"`
 	Version                int64                          `json:"version"`
 	DistanceSource         *string                        `json:"distanceSource,omitempty"`
 	DistanceProvider       *string                        `json:"distanceProvider,omitempty"`
@@ -5674,6 +6038,15 @@ type ShipmentMove struct {
 	BillingDistance        *ShipmentDistance              `json:"billingDistance"`
 	FuelDistance           *ShipmentDistance              `json:"fuelDistance"`
 	Stops                  []ShipmentStop                 `json:"stops"`
+}
+
+type ShipmentAccessorial struct {
+	Code        string                    `json:"code"`
+	Description string                    `json:"description"`
+	Method      ShipmentAccessorialMethod `json:"method"`
+	Rate        string                    `json:"rate"`
+	Quantity    *string                   `json:"quantity,omitempty"`
+	RateUnit    *ShipmentAccessorialUnit  `json:"rateUnit,omitempty"`
 }
 
 type ShipmentLength struct {
@@ -5748,10 +6121,11 @@ type ShipmentRating struct {
 }
 
 type ShipmentCancellation struct {
-	PreviousStatus ShipmentLifecycleStatus `json:"previousStatus"`
-	CanceledBy     string                  `json:"canceledBy"`
-	CanceledAt     int64                   `json:"canceledAt"`
-	Reason         string                  `json:"reason"`
+	PreviousStatus   ShipmentLifecycleStatus `json:"previousStatus"`
+	CanceledBy       *string                 `json:"canceledBy,omitempty"`
+	CanceledBySystem *string                 `json:"canceledBySystem,omitempty"`
+	CanceledAt       int64                   `json:"canceledAt"`
+	Reason           string                  `json:"reason"`
 }
 
 type ShipmentField struct {
@@ -5809,6 +6183,7 @@ type Shipment struct {
 	BillingTransferStatus  ShipmentBillingTransferStatus `json:"billingTransferStatus"`
 	OperatingContext       ShipmentOperatingContext      `json:"operatingContext"`
 	Moves                  []ShipmentMove                `json:"moves"`
+	Accessorials           []ShipmentAccessorial         `json:"accessorials"`
 	Freight                ShipmentFreight               `json:"freight"`
 	Charges                *ShipmentCharges              `json:"charges"`
 	Rating                 ShipmentRating                `json:"rating"`
@@ -5818,6 +6193,7 @@ type Shipment struct {
 	TransferredToBillingAt *int64                        `json:"transferredToBillingAt"`
 	MarkedReadyToBillAt    *int64                        `json:"markedReadyToBillAt"`
 	BilledAt               *int64                        `json:"billedAt"`
+	ReinstatedAt           *int64                        `json:"reinstatedAt"`
 	StatusChangedAt        int64                         `json:"statusChangedAt"`
 	Requirements           ShipmentRequirements          `json:"requirements"`
 }
@@ -5884,9 +6260,9 @@ type ShipmentFreightInput struct {
 }
 
 type ShipmentDraft struct {
-	ServiceTypeID    **string                   `json:"serviceTypeId,omitempty"`
+	ServiceTypeID    string                     `json:"serviceTypeId"`
 	ShipmentTypeID   **string                   `json:"shipmentTypeId,omitempty"`
-	CustomerID       **string                   `json:"customerId,omitempty"`
+	CustomerID       string                     `json:"customerId"`
 	BillToCustomerID **string                   `json:"billToCustomerId,omitempty"`
 	TractorTypeID    **string                   `json:"tractorTypeId,omitempty"`
 	TrailerTypeID    **string                   `json:"trailerTypeId,omitempty"`
@@ -5897,7 +6273,8 @@ type ShipmentDraft struct {
 	Reference        *string                    `json:"reference,omitempty"`
 	FreightTerms     *ShipmentFreightTerms      `json:"freightTerms,omitempty"`
 	OperatingContext *ShipmentOperatingDefaults `json:"operatingContext,omitempty"`
-	Moves            *[]ShipmentMoveInput       `json:"moves,omitempty"`
+	Moves            []ShipmentMoveInput        `json:"moves"`
+	Accessorials     *[]ShipmentAccessorial     `json:"accessorials,omitempty"`
 	Freight          *ShipmentFreightInput      `json:"freight,omitempty"`
 }
 
@@ -5920,7 +6297,9 @@ func (q CheckShipmentBolQuery) values() url.Values {
 }
 
 type ShipmentBolCheck struct {
-	ProNumber *string `json:"proNumber"`
+	ProNumber  *string         `json:"proNumber"`
+	ShipmentID *string         `json:"shipmentId"`
+	Mode       ShipmentBolMode `json:"mode"`
 }
 
 type ShipmentDefaultsResponse struct {
@@ -5962,6 +6341,7 @@ type ShipmentDefaultsResponse struct {
 	BillingTransferStatus  ShipmentBillingTransferStatus `json:"billingTransferStatus"`
 	OperatingContext       ShipmentOperatingContext      `json:"operatingContext"`
 	Moves                  []ShipmentMove                `json:"moves"`
+	Accessorials           []ShipmentAccessorial         `json:"accessorials"`
 	Freight                ShipmentFreight               `json:"freight"`
 	Charges                *ShipmentCharges              `json:"charges"`
 	Rating                 ShipmentRating                `json:"rating"`
@@ -5971,6 +6351,7 @@ type ShipmentDefaultsResponse struct {
 	TransferredToBillingAt *int64                        `json:"transferredToBillingAt"`
 	MarkedReadyToBillAt    *int64                        `json:"markedReadyToBillAt"`
 	BilledAt               *int64                        `json:"billedAt"`
+	ReinstatedAt           *int64                        `json:"reinstatedAt"`
 	StatusChangedAt        int64                         `json:"statusChangedAt"`
 	Requirements           ShipmentRequirements          `json:"requirements"`
 }
@@ -5998,9 +6379,9 @@ func (q ListShipmentFacetsQuery) values() url.Values {
 }
 
 type ShipmentReplacement struct {
-	ServiceTypeID    **string                   `json:"serviceTypeId,omitempty"`
+	ServiceTypeID    string                     `json:"serviceTypeId"`
 	ShipmentTypeID   **string                   `json:"shipmentTypeId,omitempty"`
-	CustomerID       **string                   `json:"customerId,omitempty"`
+	CustomerID       string                     `json:"customerId"`
 	BillToCustomerID **string                   `json:"billToCustomerId,omitempty"`
 	TractorTypeID    **string                   `json:"tractorTypeId,omitempty"`
 	TrailerTypeID    **string                   `json:"trailerTypeId,omitempty"`
@@ -6013,6 +6394,7 @@ type ShipmentReplacement struct {
 	FreightTerms     *ShipmentFreightTerms      `json:"freightTerms,omitempty"`
 	OperatingContext *ShipmentOperatingDefaults `json:"operatingContext,omitempty"`
 	Moves            *[]ShipmentMoveInput       `json:"moves,omitempty"`
+	Accessorials     *[]ShipmentAccessorial     `json:"accessorials,omitempty"`
 	Freight          *ShipmentFreightInput      `json:"freight,omitempty"`
 }
 
@@ -6033,24 +6415,49 @@ type ShipmentStopEvent struct {
 	OccurredAt int64                 `json:"occurredAt"`
 }
 
+type ShipmentMoveSplit struct {
+	Version        int64                `json:"version"`
+	MoveID         string               `json:"moveId"`
+	After          string               `json:"after"`
+	LocationID     string               `json:"locationId"`
+	Country        OperatingMarket      `json:"country"`
+	Timezone       string               `json:"timezone"`
+	DropAt         int64                `json:"dropAt"`
+	DropUntil      **int64              `json:"dropUntil,omitempty"`
+	PickupAt       int64                `json:"pickupAt"`
+	PickupUntil    **int64              `json:"pickupUntil,omitempty"`
+	DropHandling   ShipmentStopHandling `json:"dropHandling"`
+	PickupHandling ShipmentStopHandling `json:"pickupHandling"`
+}
+
+type ShipmentMoveRejoin struct {
+	Version int64  `json:"version"`
+	MoveID  string `json:"moveId"`
+}
+
 type ShipmentCompletion struct {
 	Version     int64 `json:"version"`
 	DeliveredAt int64 `json:"deliveredAt"`
 }
 
 type ShipmentFormulaRate struct {
-	Version    int64            `json:"version"`
-	TemplateID string           `json:"templateId"`
-	Revision   int64            `json:"revision"`
-	Country    OperatingMarket  `json:"country"`
-	Distance   ShipmentDistance `json:"distance"`
-	Inputs     *[]FormulaInput  `json:"inputs,omitempty"`
+	Version    int64              `json:"version"`
+	TemplateID string             `json:"templateId"`
+	Revision   int64              `json:"revision"`
+	Country    OperatingMarket    `json:"country"`
+	Distance   ShipmentDistance   `json:"distance"`
+	Inputs     *[]FormulaInput    `json:"inputs,omitempty"`
+	Supplement *FormulaSupplement `json:"supplement,omitempty"`
+}
+
+type ShipmentManualRateCharges struct {
+	Freight Money `json:"freight"`
 }
 
 type ShipmentManualRate struct {
-	Version        int64           `json:"version"`
-	Charges        ShipmentCharges `json:"charges"`
-	OverrideReason *string         `json:"overrideReason,omitempty"`
+	Version        int64                     `json:"version"`
+	Charges        ShipmentManualRateCharges `json:"charges"`
+	OverrideReason *string                   `json:"overrideReason,omitempty"`
 }
 
 type ListShipmentTypesQuery struct {

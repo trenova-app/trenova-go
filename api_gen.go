@@ -40,12 +40,14 @@ type Client struct {
 	EquipmentTypes         EquipmentTypesAPI
 	Tractors               TractorsAPI
 	Trailers               TrailersAPI
+	AccessorialCharges     AccessorialChargesAPI
 	ServiceTypes           ServiceTypesAPI
 	Workers                WorkersAPI
 	Dispatch               DispatchAPI
 	FormulaLibraries       FormulaLibrariesAPI
 	RateMatrices           RateMatricesAPI
 	FormulaTemplates       FormulaTemplatesAPI
+	ShipmentControls       ShipmentControlsAPI
 	Shipments              ShipmentsAPI
 	ShipmentTypes          ShipmentTypesAPI
 	TagGroups              TagGroupsAPI
@@ -67,7 +69,7 @@ func New(config Config) (*Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Client{Audit: AuditAPI{t: t}, Users: UsersAPI{t: t}, Messaging: MessagingAPI{t: t}, Search: SearchAPI{t: t}, Customers: CustomersAPI{t: t}, OrganizationProfile: OrganizationProfileAPI{t: t}, FiscalYears: FiscalYearsAPI{t: t}, FiscalPeriods: FiscalPeriodsAPI{t: t}, Accounts: AccountsAPI{t: t}, Divisions: DivisionsAPI{t: t}, Locations: LocationsAPI{t: t}, LocationCategories: LocationCategoriesAPI{t: t}, Commodities: CommoditiesAPI{t: t}, HazardousMaterials: HazardousMaterialsAPI{t: t}, FleetCodes: FleetCodesAPI{t: t}, EquipmentManufacturers: EquipmentManufacturersAPI{t: t}, EquipmentTypes: EquipmentTypesAPI{t: t}, Tractors: TractorsAPI{t: t}, Trailers: TrailersAPI{t: t}, ServiceTypes: ServiceTypesAPI{t: t}, Workers: WorkersAPI{t: t}, Dispatch: DispatchAPI{t: t}, FormulaLibraries: FormulaLibrariesAPI{t: t}, RateMatrices: RateMatricesAPI{t: t}, FormulaTemplates: FormulaTemplatesAPI{t: t}, Shipments: ShipmentsAPI{t: t}, ShipmentTypes: ShipmentTypesAPI{t: t}, TagGroups: TagGroupsAPI{t: t}, TagValues: TagValuesAPI{t: t}, TagDimensions: TagDimensionsAPI{t: t}, Accounting: AccountingAPI{t: t}, JournalEntries: JournalEntriesAPI{t: t}, FixedAssets: FixedAssetsAPI{t: t}, BankReconciliations: BankReconciliationsAPI{t: t}, TrialBalance: TrialBalanceAPI{t: t}, FinancialStatements: FinancialStatementsAPI{t: t}, ManualJournals: ManualJournalsAPI{t: t}, RecurringJournals: RecurringJournalsAPI{t: t}, JournalEntryFlags: JournalEntryFlagsAPI{t: t}}, nil
+	return &Client{Audit: AuditAPI{t: t}, Users: UsersAPI{t: t}, Messaging: MessagingAPI{t: t}, Search: SearchAPI{t: t}, Customers: CustomersAPI{t: t}, OrganizationProfile: OrganizationProfileAPI{t: t}, FiscalYears: FiscalYearsAPI{t: t}, FiscalPeriods: FiscalPeriodsAPI{t: t}, Accounts: AccountsAPI{t: t}, Divisions: DivisionsAPI{t: t}, Locations: LocationsAPI{t: t}, LocationCategories: LocationCategoriesAPI{t: t}, Commodities: CommoditiesAPI{t: t}, HazardousMaterials: HazardousMaterialsAPI{t: t}, FleetCodes: FleetCodesAPI{t: t}, EquipmentManufacturers: EquipmentManufacturersAPI{t: t}, EquipmentTypes: EquipmentTypesAPI{t: t}, Tractors: TractorsAPI{t: t}, Trailers: TrailersAPI{t: t}, AccessorialCharges: AccessorialChargesAPI{t: t}, ServiceTypes: ServiceTypesAPI{t: t}, Workers: WorkersAPI{t: t}, Dispatch: DispatchAPI{t: t}, FormulaLibraries: FormulaLibrariesAPI{t: t}, RateMatrices: RateMatricesAPI{t: t}, FormulaTemplates: FormulaTemplatesAPI{t: t}, ShipmentControls: ShipmentControlsAPI{t: t}, Shipments: ShipmentsAPI{t: t}, ShipmentTypes: ShipmentTypesAPI{t: t}, TagGroups: TagGroupsAPI{t: t}, TagValues: TagValuesAPI{t: t}, TagDimensions: TagDimensionsAPI{t: t}, Accounting: AccountingAPI{t: t}, JournalEntries: JournalEntriesAPI{t: t}, FixedAssets: FixedAssetsAPI{t: t}, BankReconciliations: BankReconciliationsAPI{t: t}, TrialBalance: TrialBalanceAPI{t: t}, FinancialStatements: FinancialStatementsAPI{t: t}, ManualJournals: ManualJournalsAPI{t: t}, RecurringJournals: RecurringJournalsAPI{t: t}, JournalEntryFlags: JournalEntryFlagsAPI{t: t}}, nil
 }
 
 type AuditAPI struct{ t *transport }
@@ -1545,6 +1547,108 @@ func (a TrailersAPI) UpdateMany(ctx context.Context, body TrailerChanges, idempo
 	return result, err
 }
 
+type AccessorialChargesAPI struct{ t *transport }
+
+// List List accessorial charges (accessorial_charge:read)
+func (a AccessorialChargesAPI) List(ctx context.Context, query ListAccessorialChargesQuery) (CursorAccessorialChargePage, error) {
+	op := operation{method: "GET", path: "/api/v1/tms/accessorial-charges", query: query.values()}
+	var result CursorAccessorialChargePage
+	err := a.t.call(ctx, op, func(r io.Reader) error { return json.NewDecoder(r).Decode(&result) })
+	return result, err
+}
+func (a AccessorialChargesAPI) ListPages(ctx context.Context, query ListAccessorialChargesQuery) iter.Seq2[CursorAccessorialChargePage, error] {
+	return func(yield func(CursorAccessorialChargePage, error) bool) {
+		next := query
+		for {
+			page, err := a.List(ctx, next)
+			if !yield(page, err) || err != nil || page.EndCursor == "" {
+				return
+			}
+			next.After = &page.EndCursor
+		}
+	}
+}
+
+// Create Add an accessorial charge (accessorial_charge:create)
+func (a AccessorialChargesAPI) Create(ctx context.Context, body AccessorialChargeDraft, idempotencyKey ...string) (AccessorialCharge, error) {
+	op := operation{method: "POST", path: "/api/v1/tms/accessorial-charges", body: func() ([]byte, error) { return json.Marshal(body) }, keyed: true}
+	if len(idempotencyKey) > 0 {
+		op.key = idempotencyKey[0]
+	}
+	var result AccessorialCharge
+	err := a.t.call(ctx, op, func(r io.Reader) error { return json.NewDecoder(r).Decode(&result) })
+	return result, err
+}
+
+// ListFacets Count accessorial charges by value (accessorial_charge:read)
+func (a AccessorialChargesAPI) ListFacets(ctx context.Context, query ListAccessorialChargeFacetsQuery) (ListFacets, error) {
+	op := operation{method: "GET", path: "/api/v1/tms/accessorial-charges/facets", query: query.values()}
+	var result ListFacets
+	err := a.t.call(ctx, op, func(r io.Reader) error { return json.NewDecoder(r).Decode(&result) })
+	return result, err
+}
+
+// ListOptions Pick an accessorial charge (accessorial_charge:read)
+func (a AccessorialChargesAPI) ListOptions(ctx context.Context, query ListAccessorialChargeOptionsQuery) (CursorAccessorialChargeOptionPage, error) {
+	op := operation{method: "GET", path: "/api/v1/tms/accessorial-charges/select-options", query: query.values()}
+	var result CursorAccessorialChargeOptionPage
+	err := a.t.call(ctx, op, func(r io.Reader) error { return json.NewDecoder(r).Decode(&result) })
+	return result, err
+}
+func (a AccessorialChargesAPI) ListOptionsPages(ctx context.Context, query ListAccessorialChargeOptionsQuery) iter.Seq2[CursorAccessorialChargeOptionPage, error] {
+	return func(yield func(CursorAccessorialChargeOptionPage, error) bool) {
+		next := query
+		for {
+			page, err := a.ListOptions(ctx, next)
+			if !yield(page, err) || err != nil || page.EndCursor == "" {
+				return
+			}
+			next.After = &page.EndCursor
+		}
+	}
+}
+
+// Get Read an accessorial charge (accessorial_charge:read)
+func (a AccessorialChargesAPI) Get(ctx context.Context, accessorialChargeId string) (AccessorialCharge, error) {
+	op := operation{method: "GET", path: "/api/v1/tms/accessorial-charges/{}", ids: []string{accessorialChargeId}}
+	var result AccessorialCharge
+	err := a.t.call(ctx, op, func(r io.Reader) error { return json.NewDecoder(r).Decode(&result) })
+	return result, err
+}
+
+// Replace Replace an accessorial charge (accessorial_charge:update)
+func (a AccessorialChargesAPI) Replace(ctx context.Context, accessorialChargeId string, body AccessorialChargeReplacement, idempotencyKey ...string) (AccessorialCharge, error) {
+	op := operation{method: "PUT", path: "/api/v1/tms/accessorial-charges/{}", ids: []string{accessorialChargeId}, body: func() ([]byte, error) { return json.Marshal(body) }, keyed: true}
+	if len(idempotencyKey) > 0 {
+		op.key = idempotencyKey[0]
+	}
+	var result AccessorialCharge
+	err := a.t.call(ctx, op, func(r io.Reader) error { return json.NewDecoder(r).Decode(&result) })
+	return result, err
+}
+
+// Update Change an accessorial charge (accessorial_charge:update)
+func (a AccessorialChargesAPI) Update(ctx context.Context, accessorialChargeId string, body AccessorialChargePatch, idempotencyKey ...string) (AccessorialCharge, error) {
+	op := operation{method: "PATCH", path: "/api/v1/tms/accessorial-charges/{}", ids: []string{accessorialChargeId}, body: func() ([]byte, error) { return json.Marshal(body) }, keyed: true}
+	if len(idempotencyKey) > 0 {
+		op.key = idempotencyKey[0]
+	}
+	var result AccessorialCharge
+	err := a.t.call(ctx, op, func(r io.Reader) error { return json.NewDecoder(r).Decode(&result) })
+	return result, err
+}
+
+// UpdateMany Edit accessorial charges (accessorial_charge:update)
+func (a AccessorialChargesAPI) UpdateMany(ctx context.Context, body AccessorialChargeChanges, idempotencyKey ...string) (CursorAccessorialChargePage, error) {
+	op := operation{method: "POST", path: "/api/v1/tms/accessorial-charges/bulk-update", body: func() ([]byte, error) { return json.Marshal(body) }, keyed: true}
+	if len(idempotencyKey) > 0 {
+		op.key = idempotencyKey[0]
+	}
+	var result CursorAccessorialChargePage
+	err := a.t.call(ctx, op, func(r io.Reader) error { return json.NewDecoder(r).Decode(&result) })
+	return result, err
+}
+
 type ServiceTypesAPI struct{ t *transport }
 
 // List List service types (service_type:read)
@@ -2002,6 +2106,17 @@ func (a FormulaTemplatesAPI) Preview(ctx context.Context, body FormulaPreviewReq
 	return result, err
 }
 
+// Backtest Compare a draft or an approved revision with recorded shipment freight (formula_template:read)
+func (a FormulaTemplatesAPI) Backtest(ctx context.Context, formulaTemplateId string, body FormulaBacktestRequest, idempotencyKey ...string) (FormulaBacktest, error) {
+	op := operation{method: "POST", path: "/api/v1/tms/formula-templates/{}/backtest", ids: []string{formulaTemplateId}, body: func() ([]byte, error) { return json.Marshal(body) }, keyed: true}
+	if len(idempotencyKey) > 0 {
+		op.key = idempotencyKey[0]
+	}
+	var result FormulaBacktest
+	err := a.t.call(ctx, op, func(r io.Reader) error { return json.NewDecoder(r).Decode(&result) })
+	return result, err
+}
+
 // Evaluate Evaluate the active revision at the expected revision number (formula_template:read)
 func (a FormulaTemplatesAPI) Evaluate(ctx context.Context, formulaTemplateId string, body FormulaEvaluation, idempotencyKey ...string) (FormulaPreview, error) {
 	op := operation{method: "POST", path: "/api/v1/tms/formula-templates/{}/evaluate", ids: []string{formulaTemplateId}, body: func() ([]byte, error) { return json.Marshal(body) }, keyed: true}
@@ -2009,6 +2124,16 @@ func (a FormulaTemplatesAPI) Evaluate(ctx context.Context, formulaTemplateId str
 		op.key = idempotencyKey[0]
 	}
 	var result FormulaPreview
+	err := a.t.call(ctx, op, func(r io.Reader) error { return json.NewDecoder(r).Decode(&result) })
+	return result, err
+}
+
+type ShipmentControlsAPI struct{ t *transport }
+
+// Get Read the shipment controls (shipment_control:read)
+func (a ShipmentControlsAPI) Get(ctx context.Context) (ShipmentControl, error) {
+	op := operation{method: "GET", path: "/api/v1/tms/shipment-controls"}
+	var result ShipmentControl
 	err := a.t.call(ctx, op, func(r io.Reader) error { return json.NewDecoder(r).Decode(&result) })
 	return result, err
 }
@@ -2046,7 +2171,7 @@ func (a ShipmentsAPI) Create(ctx context.Context, body ShipmentDraft, idempotenc
 	return result, err
 }
 
-// CheckBol Check for a bill of lading on a non-canceled shipment (shipment:read)
+// CheckBol Check whether a non-canceled shipment already uses a bill of lading (shipment:read)
 func (a ShipmentsAPI) CheckBol(ctx context.Context, query CheckShipmentBolQuery) (ShipmentBolCheck, error) {
 	op := operation{method: "GET", path: "/api/v1/tms/shipments/check-bol", query: query.values()}
 	var result ShipmentBolCheck
@@ -2125,6 +2250,28 @@ func (a ShipmentsAPI) Reinstate(ctx context.Context, shipmentId string, body Shi
 // RecordStopEvent Record an arrival or departure at the next active stop (shipment:update)
 func (a ShipmentsAPI) RecordStopEvent(ctx context.Context, shipmentId string, body ShipmentStopEvent, idempotencyKey ...string) (Shipment, error) {
 	op := operation{method: "POST", path: "/api/v1/tms/shipments/{}/stop-events", ids: []string{shipmentId}, body: func() ([]byte, error) { return json.Marshal(body) }, keyed: true}
+	if len(idempotencyKey) > 0 {
+		op.key = idempotencyKey[0]
+	}
+	var result Shipment
+	err := a.t.call(ctx, op, func(r io.Reader) error { return json.NewDecoder(r).Decode(&result) })
+	return result, err
+}
+
+// SplitMove Split a move at a relay point (shipment:update)
+func (a ShipmentsAPI) SplitMove(ctx context.Context, shipmentId string, body ShipmentMoveSplit, idempotencyKey ...string) (Shipment, error) {
+	op := operation{method: "POST", path: "/api/v1/tms/shipments/{}/splits", ids: []string{shipmentId}, body: func() ([]byte, error) { return json.Marshal(body) }, keyed: true}
+	if len(idempotencyKey) > 0 {
+		op.key = idempotencyKey[0]
+	}
+	var result Shipment
+	err := a.t.call(ctx, op, func(r io.Reader) error { return json.NewDecoder(r).Decode(&result) })
+	return result, err
+}
+
+// RejoinMoves Rejoin a move with the move after it (shipment:update)
+func (a ShipmentsAPI) RejoinMoves(ctx context.Context, shipmentId string, body ShipmentMoveRejoin, idempotencyKey ...string) (Shipment, error) {
+	op := operation{method: "POST", path: "/api/v1/tms/shipments/{}/rejoins", ids: []string{shipmentId}, body: func() ([]byte, error) { return json.Marshal(body) }, keyed: true}
 	if len(idempotencyKey) > 0 {
 		op.key = idempotencyKey[0]
 	}
